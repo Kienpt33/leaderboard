@@ -30,7 +30,7 @@ window.LEADERBOARD_CONFIG = {
   TOP_N: 16,
 
   // Tốc độ cuộn khung bên trái (pixel / giây)
-  SCROLL_SPEED: 35,
+  SCROLL_SPEED: 20,
 
   // Link công khai của trang web (dùng để tạo mã QR cho điện thoại).
   // Để trống => dùng chính địa chỉ đang mở trên trình duyệt.
