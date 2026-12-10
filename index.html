@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050940" />
+  <title>Bảng xếp hạng · FAnRoC 2026–2027</title>
+  <link rel="icon" href="https://fanroc.vn/img/icon-32.png" />
+  <link rel="apple-touch-icon" href="https://fanroc.vn/img/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="fanroc_logo.webp" alt="FAnRoC – FPT Schools AI & Robotics Challenge 2026–2027" />
+      <span class="brand-sep"></span>
+      <img class="brand-fpt" src="hero_sublogo.webp" alt="FPT Schools" />
+    </div>
+
+    <div class="title-block">
+      <div class="title-row">
+        <h1 id="title">BẢNG XẾP HẠNG</h1>
+        <div class="event-badge">
+          <svg class="event-ico" viewBox="0 0 32 32" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="7" cy="7" r="4.2"/><circle cx="25" cy="7" r="4.2"/>
+              <circle cx="7" cy="25" r="4.2"/><circle cx="25" cy="25" r="4.2"/>
+              <path d="M10 10l3.5 3.5M22 10l-3.5 3.5M10 22l3.5-3.5M22 22l-3.5-3.5"/>
+            </g>
+            <circle cx="16" cy="16" r="4.4" fill="currentColor"/>
+          </svg>
+          <span id="subtitle">Drone Soccer</span>
+        </div>
+      </div>
+      <div class="title-meta">
+        <div class="pill"><span class="pill-tag">MÙA 2</span> <span class="year">Năm học 2026–2027 ·</span> Trường TH&amp;THCS FPT Cầu Giấy</div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="board-switch" id="boardSwitch" hidden></div>
+      <div class="status" id="status">
+        <span class="dot"></span><span id="statusText">Đang kết nối…</span>
+      </div>
+      <button class="fs-btn" id="fsBtn" title="Toàn màn hình (phím F)" aria-label="Toàn màn hình">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="fs-exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+      </button>
+      <button class="qr-mini" id="qrMini" title="Quét để xem trên điện thoại">
+        <div class="qr-box" id="qrSmall"></div>
+        <span>Quét QR<br/>xem trên<br/>điện thoại</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-target="panelAll">Tất cả đội</button>
+    <button class="tab" data-target="panelTop">Top <span class="topN">16</span></button>
+  </nav>
+
+  <main class="board">
+    <!-- Khung trái: tất cả đội, cuộn liên tục -->
+    <section class="panel panel-all active" id="panelAll">
+      <div class="panel-head">
+        <h2><span class="ico">⚡</span>Điểm các đội thi</h2>
+        <div class="last-update" id="lastUpdate"></div>
+      </div>
+      <div class="table-head grid-all">
+        <span>Đội thi</span><span>Tên đội</span>
+        <span>Thành viên 1</span><span>Thành viên 2</span><span>Thành viên 3</span><span>Tổng</span>
+      </div>
+      <div class="scroll-viewport" id="scrollViewport">
+        <div class="scroll-track" id="scrollTrack"></div>
+      </div>
+    </section>
+
+    <!-- Khung phải: Top 16 -->
+    <section class="panel panel-top" id="panelTop">
+      <div class="panel-head">
+        <h2><span class="ico">🏆</span><span>Top <span class="topN">16</span> đội đi tiếp</span></h2>
+        <div class="count" id="teamCount"></div>
+      </div>
+      <div class="table-head grid-top">
+        <span>Hạng</span><span>Đội</span><span>Tổng</span>
+      </div>
+      <div class="top-list" id="topList"></div>
+    </section>
+  </main>
+
+  <img class="mascot" src="char_drone.webp" alt="" aria-hidden="true" />
+
+  <!-- Modal QR -->
+  <div class="modal" id="qrModal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="qrClose" aria-label="Đóng">×</button>
+      <h3>Xem bảng xếp hạng trên điện thoại</h3>
+      <div class="qr-big" id="qrBig"></div>
+      <input class="qr-url" id="qrUrl" spellcheck="false" />
+      <p class="hint">Có thể sửa link ở ô trên (ví dụ link public sau khi deploy) — mã QR sẽ cập nhật theo.</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="config.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>

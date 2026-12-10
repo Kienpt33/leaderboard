@@ -1,0 +1,5 @@
+Đội thi,Tên đội,Điểm TV 1,Điểm TV 2,Điểm TV 3,Điểm TV 4,Điểm tổng
+FR001,Cyan Flames,85,78,90,72,"=IF(COUNT(C2:F2)=0,"""",SUM(C2:F2))"
+FR002,Robo Hawks,70,88,65,80,"=IF(COUNT(C3:F3)=0,"""",SUM(C3:F3))"
+FR003,Iron Ants,92,75,81,69,"=IF(COUNT(C4:F4)=0,"""",SUM(C4:F4))"
+FR004,Thunder Bots,,,,,"=IF(COUNT(C5:F5)=0,"""",SUM(C5:F5))"
