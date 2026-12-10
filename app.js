@@ -309,7 +309,7 @@
       if (el.innerHTML !== html) el.innerHTML = html;
       el.dataset.sig = sig(t);
       el.style.height = rowH + "px";
-      el.className = "top-row" + (t.rank <= 3 ? " p" + t.rank : "");
+      el.className = "top-row";
       if (changed && !isNew && !state.first) {
         void el.offsetWidth; el.classList.add("bump");
       }
