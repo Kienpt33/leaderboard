@@ -327,7 +327,9 @@
     const scored = state.teams.filter((t) => t.total != null).length;
     $("teamCount").textContent = `${scored}/${state.teams.length} đội đã có điểm`;
     const lc = state.lastChanged;
-    $("lastUpdate").innerHTML = lc ? `Vừa cập nhật: <b>${esc(lc.code)}</b> ${esc(lc.name)} · ${fmt(lc.total)} điểm` : "";
+    if (!lc) { $("lastUpdate").innerHTML = ""; return; }
+    const who = lc.name && lc.name !== lc.code ? `<b>${esc(lc.code)}</b> · ${esc(lc.name)}` : `<b>${esc(lc.code || lc.name)}</b>`;
+    $("lastUpdate").innerHTML = `Vừa cập nhật: ${who} · <b class="pts">${fmt(lc.total)}</b> điểm`;
   }
 
   function setStatus(kind, text) {
