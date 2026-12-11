@@ -350,7 +350,6 @@
   // =========================================================
   //  6. Vòng lặp lấy dữ liệu
   // =========================================================
-  const timeStr = () => new Date().toLocaleTimeString("vi-VN", { hour12: false });
 
   let fetchTimer = null, fetchGen = 0;
   async function fetchSheet() {
@@ -365,7 +364,7 @@
       if (gen !== fetchGen) return;
       if (/^\s*</.test(text)) throw new Error("Sheet chưa được chia sẻ công khai");
       applyData(toTeams(parseCSV(text)));
-      setStatus("live", "LIVE · " + timeStr());
+      setStatus("live", "LIVE");
     } catch (e) {
       if (gen !== fetchGen) return;
       console.error(e);

@@ -13,7 +13,7 @@ window.LEADERBOARD_CONFIG = {
   //   sheet : tên tab, phải gõ CHÍNH XÁC như trong Google Sheet.
   //           (Nếu sai tên, Google sẽ lặng lẽ trả về tab đầu tiên!)
   BOARDS: [
-    { id: "TH",   label: "Tiểu học", sheet: "TH" },
+    { id: "TH",   label: "TH", sheet: "TH" },
     { id: "THCS", label: "THCS",     sheet: "THCS" },
   ],
 

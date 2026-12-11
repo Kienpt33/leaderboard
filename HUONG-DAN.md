@@ -40,7 +40,7 @@ Mỗi bảng là **một tab** trong cùng file Google Sheet, cùng cấu trúc 
 
 ⚠️ Tên tab phải gõ **chính xác** (kể cả hoa/thường, dấu cách). Nếu sai tên, Google **không báo lỗi** mà trả về tab đầu tiên — khi đó cả 2 bảng sẽ hiện cùng một dữ liệu.
 
-Trên web: bấm nút **Tiểu học / THCS** ở góc phải trên, hoặc nhấn phím **1 / 2**. Link và mã QR tự kèm bảng đang chọn (`?bang=TH`, `?bang=THCS`), nên có thể mở 2 màn hình, mỗi màn một bảng.
+Trên web: bấm nút **TH / THCS** ở góc phải trên, hoặc nhấn phím **1 / 2**. Link và mã QR tự kèm bảng đang chọn (`?bang=TH`, `?bang=THCS`), nên có thể mở 2 màn hình, mỗi màn một bảng.
 
 ## 2. Cấu hình web
 
