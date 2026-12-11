@@ -193,7 +193,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .grid-all {
   display: grid;
   /* Tên đội được ưu tiên chỗ; 3 cột thành viên co giãn theo màn hình */
-  grid-template-columns: 76px minmax(0, 1fr) repeat(3, clamp(64px, 5vw, 110px)) 72px;
+  grid-template-columns: 112px minmax(0, 1fr) repeat(3, clamp(64px, 5vw, 110px)) 72px;
   align-items: center; column-gap: 12px;
 }
 .grid-all > span:nth-child(n+3) { text-align: center; }
