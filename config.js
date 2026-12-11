@@ -10,11 +10,12 @@ window.LEADERBOARD_CONFIG = {
   // Các bảng thi — mỗi bảng là một TAB (trang tính) trong cùng file Google Sheet.
   //   id    : mã ngắn, dùng trên link (?bang=TH)
   //   label : chữ hiện trên nút chọn bảng
+  //   qrTitle: tiêu đề hiện trên cửa sổ mã QR khi đang chọn bảng này
   //   sheet : tên tab, phải gõ CHÍNH XÁC như trong Google Sheet.
   //           (Nếu sai tên, Google sẽ lặng lẽ trả về tab đầu tiên!)
   BOARDS: [
-    { id: "TH",   label: "TH", sheet: "TH" },
-    { id: "THCS", label: "THCS",     sheet: "THCS" },
+    { id: "TH",   label: "TH",   sheet: "TH",   qrTitle: "Bảng xếp hạng Drone Soccer. Bảng Tiểu học" },
+    { id: "THCS", label: "THCS", sheet: "THCS", qrTitle: "Bảng xếp hạng Drone Soccer. Bảng Trung học Cơ sở" },
   ],
 
   // Chỉ dùng khi BOARDS rỗng: tên tab duy nhất ("" => tab đầu tiên)

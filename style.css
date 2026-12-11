@@ -357,7 +357,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: linear-gradient(180deg, #0c1680, #060b4d);
   text-align: center;
 }
-.modal-card h3 { font-family: var(--display); font-size: 17px; margin-bottom: 16px; }
+.modal-card h3 { font-family: var(--display); font-size: 17px; line-height: 1.4; margin: 0 16px 16px; text-wrap: balance; }
 .modal-close {
   position: absolute; top: 8px; right: 14px; font-size: 30px; color: var(--muted);
 }

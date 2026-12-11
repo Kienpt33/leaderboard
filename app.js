@@ -434,7 +434,7 @@
     refreshQR();
     const modal = $("qrModal");
     const input = $("qrUrl");
-    const open = () => { input.value = url; $("qrBig").innerHTML = qrSVG(input.value); modal.hidden = false; };
+    const open = () => { $("qrTitle").textContent = board.qrTitle || "Xem bảng xếp hạng trên điện thoại"; input.value = url; $("qrBig").innerHTML = qrSVG(input.value); modal.hidden = false; };
     $("qrMini").addEventListener("click", open);
     $("qrClose").addEventListener("click", () => (modal.hidden = true));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
@@ -479,6 +479,7 @@
     document.querySelectorAll(".board-btn").forEach((x) => x.classList.toggle("active", x.dataset.id === b.id));
     renderSubtitle();
     refreshQR();
+    if (!$("qrModal").hidden) { $("qrTitle").textContent = b.qrTitle || ""; $("qrUrl").value = url; $("qrBig").innerHTML = qrSVG(url); }
     resetBoardState();
     if (DEMO) startDemo();
     else fetchSheet();
