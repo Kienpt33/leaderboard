@@ -23,7 +23,7 @@
   if (VIEWER) document.documentElement.classList.add("viewer");
 
   const SHOWN_MEMBERS = 3;  // số cột "Thành viên" hiện ở khung trái
-  const RECENT_MS = 15000; // đội vừa cập nhật được tô sáng trong 15 giây
+  const RECENT_MS = 3000;  // đội vừa cập nhật được tô sáng + dòng "Vừa cập nhật" hiện trong 3 giây
   const MOVE_MS = 12000;   // mũi tên lên/xuống hạng hiện trong 12 giây
 
   const $ = (id) => document.getElementById(id);
@@ -160,10 +160,10 @@
       if (!state.first) {
         if (!p) {
           state.recent.set(t.key, now);
-          state.lastChanged = t;
+          state.lastChanged = t; state.lastChangedAt = now;
         } else if (p.sig !== sig(t)) {
           state.recent.set(t.key, now);
-          state.lastChanged = t;
+          state.lastChanged = t; state.lastChangedAt = now;
           const cells = [];
           t.members.forEach((v, i) => { if (v !== p.members[i]) cells.push("m" + i); });
           if (t.total !== p.total) cells.push("total");
@@ -327,7 +327,7 @@
     const scored = state.teams.filter((t) => t.total != null).length;
     $("teamCount").textContent = `${scored}/${state.teams.length} đội đã có điểm`;
     const lc = state.lastChanged;
-    if (!lc) { $("lastUpdate").innerHTML = ""; return; }
+    if (!lc || Date.now() - (state.lastChangedAt || 0) >= RECENT_MS) { $("lastUpdate").innerHTML = ""; return; }
     const who = lc.name && lc.name !== lc.code ? `<b>${esc(lc.code)}</b> · ${esc(lc.name)}` : `<b>${esc(lc.code || lc.name)}</b>`;
     $("lastUpdate").innerHTML = `Vừa cập nhật: ${who} · <b class="pts">${fmt(lc.total)}</b> điểm`;
   }
@@ -345,7 +345,8 @@
     state.recent.forEach((t, k) => { if (now - t >= RECENT_MS) { state.recent.delete(k); dirty = true; } });
     state.moves.forEach((m, k) => { if (now - m.at >= MOVE_MS) { state.moves.delete(k); dirty = true; } });
     if (dirty) { renderAll(new Map(), true); renderTop(); }
-  }, 1000);
+    if (state.lastChanged && now - (state.lastChangedAt || 0) >= RECENT_MS && $("lastUpdate").innerHTML) renderMeta();
+  }, 500);
 
   // =========================================================
   //  6. Vòng lặp lấy dữ liệu
