@@ -27,10 +27,10 @@ window.LEADERBOARD_CONFIG = {
   // Bao nhiêu giây thì lấy dữ liệu mới từ Google Sheet một lần
   REFRESH_SECONDS: 5,
 
-  // Số đội hiển thị ở khung xếp hạng
+  // Số dòng nhìn thấy cùng lúc ở khung xếp hạng (khung hiện toàn bộ đội, tự cuộn nếu nhiều hơn)
   TOP_N: 16,
 
-  // Tốc độ cuộn khung bên trái (pixel / giây)
+  // Tốc độ cuộn hai khung (pixel / giây)
   SCROLL_SPEED: 20,
 
   // Link công khai của trang web (dùng để tạo mã QR cho điện thoại).

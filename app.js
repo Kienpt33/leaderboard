@@ -18,7 +18,7 @@
   if (params.get("tab")) CFG.SHEET_NAME = params.get("tab");
   if (params.get("csv")) CFG.CSV_URL = params.get("csv");
   const DEMO = params.get("demo") === "1" || (!CFG.SHEET_ID && !CFG.CSV_URL);
-  // Chế độ người xem (mở từ mã QR): chỉ xem điểm + Top 16, ẩn nút chọn bảng / toàn màn hình / QR
+  // Chế độ người xem (mở từ mã QR): chỉ xem điểm + bảng xếp hạng, ẩn nút chọn bảng / toàn màn hình / QR
   const VIEWER = params.get("xem") === "1";
   if (VIEWER) document.documentElement.classList.add("viewer");
 
@@ -119,18 +119,31 @@
     return teams;
   }
 
-  // Xếp hạng: điểm tổng giảm dần; bằng điểm thì đồng hạng (1,1,3…); đội chưa có điểm xếp cuối
+  // Tiêu chí phụ khi bằng điểm tổng: so điểm thành viên cao nhất của mỗi đội;
+  // nếu vẫn bằng thì so tiếp điểm thành viên cao thứ hai, thứ ba…
+  const memberDesc = (t) => t.members.filter((x) => x != null).sort((a, b) => b - a);
+  function cmpTie(a, b) {
+    const ma = memberDesc(a), mb = memberDesc(b);
+    for (let i = 0; i < Math.max(ma.length, mb.length); i++) {
+      const d = (mb[i] ?? -Infinity) - (ma[i] ?? -Infinity);
+      if (d) return d;
+    }
+    return 0;
+  }
+
+  // Xếp hạng: điểm tổng giảm dần; bằng điểm thì đội có thành viên điểm cao nhất xếp trước;
+  // chỉ đồng hạng (1,1,3…) khi cả điểm tổng lẫn điểm các thành viên đều như nhau; đội chưa có điểm xếp cuối
   function rankTeams(teams) {
     const sorted = [...teams].sort((a, b) => {
       if (a.total == null && b.total == null) return a.order - b.order;
       if (a.total == null) return 1;
       if (b.total == null) return -1;
-      return b.total - a.total || a.code.localeCompare(b.code, "vi", { numeric: true });
+      return b.total - a.total || cmpTie(a, b) || a.code.localeCompare(b.code, "vi", { numeric: true });
     });
-    let rank = 0, prev;
+    let rank = 0, prev = null;
     sorted.forEach((t, i) => {
       if (t.total == null) { t.rank = null; return; }
-      if (t.total !== prev) { rank = i + 1; prev = t.total; }
+      if (!prev || t.total !== prev.total || cmpTie(t, prev)) { rank = i + 1; prev = t; }
       t.rank = rank;
     });
     return sorted;
@@ -243,10 +256,13 @@
 
   let lastTs = null;
   function tick(ts) {
-    if (lastTs != null && scrolling && !paused && loopH > 0) {
+    if (lastTs != null) {
       const dt = Math.min(0.1, (ts - lastTs) / 1000);
-      offset = (offset + CFG.SCROLL_SPEED * dt) % loopH;
-      track.style.transform = `translateY(${-offset}px)`;
+      if (scrolling && !paused && loopH > 0) {
+        offset = (offset + CFG.SCROLL_SPEED * dt) % loopH;
+        track.style.transform = `translateY(${-offset}px)`;
+      }
+      tickTop(dt);
     }
     lastTs = ts;
     requestAnimationFrame(tick);
@@ -257,10 +273,14 @@
   window.addEventListener("resize", () => renderAll(new Map(), true));
 
   // =========================================================
-  //  4. Khung phải — Top N với hiệu ứng đổi hạng
+  //  4. Khung phải — bảng xếp hạng toàn bộ đội, tự cuộn, hiệu ứng đổi hạng
   // =========================================================
+  // Hiển thị toàn bộ các đội; TOP_N = số dòng nhìn thấy cùng lúc trên màn hình.
+  // Nếu không vừa thì tự cuộn vòng: mỗi đội có 2 dòng (gốc + bản sao đặt ngay bên dưới) để cuộn liền mạch.
   const topList = $("topList");
-  const topEls = new Map();
+  const topTrack = $("topTrack");
+  const topEls = new Map(); // key -> [dòng gốc, dòng bản sao]
+  let topOffset = 0, topLoopH = 0, topScrolling = false, topPaused = false;
 
   function topRowInner(t) {
     const mv = state.moves.get(t.key);
@@ -270,7 +290,7 @@
     }
     return (
       `<div class="inner">` +
-      `<div><div class="medal">${t.rank}</div></div>` +
+      `<div><div class="medal">${t.rank ?? "–"}</div></div>` +
       `<div class="top-team"><span class="name">${esc(t.name || t.code)}</span></div>` +
       `<div class="top-total"><span class="score">${digits(t.total)}</span><span class="move-slot">${move}</span></div>` +
       `</div>`
@@ -278,47 +298,66 @@
   }
 
   function renderTop() {
-    const top = state.ranked.filter((t) => t.rank != null).slice(0, CFG.TOP_N);
+    const all = state.ranked;
+    const n = all.length;
     let rowH;
-    if (isMobile()) { rowH = 50; topList.style.height = rowH * CFG.TOP_N + "px"; }
+    if (isMobile()) { rowH = 50; topList.style.height = rowH * n + "px"; }
     else { topList.style.height = ""; rowH = topList.clientHeight / CFG.TOP_N; }
     topList.style.setProperty("--top-h", rowH + "px");
-    const keep = new Set(top.map((t) => t.key));
+    const totalH = rowH * n;
+    topScrolling = !isMobile() && totalH > topList.clientHeight + 1;
+    topLoopH = totalH;
+    topTrack.classList.toggle("looping", topScrolling);
+    topOffset = topScrolling && topLoopH ? topOffset % topLoopH : 0;
+    topTrack.style.transform = `translateY(${-topOffset}px)`;
+    const keep = new Set(all.map((t) => t.key));
 
-    topEls.forEach((el, key) => {
+    topEls.forEach((els, key) => {
       if (!keep.has(key)) {
-        el.classList.add("leaving");
-        setTimeout(() => el.remove(), 500);
+        els.forEach((el) => { el.classList.add("leaving"); setTimeout(() => el.remove(), 500); });
         topEls.delete(key);
       }
     });
 
-    top.forEach((t, i) => {
-      let el = topEls.get(t.key);
-      const isNew = !el;
+    const html = all.map(topRowInner);
+    all.forEach((t, i) => {
+      let els = topEls.get(t.key);
+      const isNew = !els;
       if (isNew) {
-        el = document.createElement("div");
-        el.className = "top-row";
-        el.style.transform = `translateY(${topList.clientHeight}px)`;
-        el.style.opacity = "0";
-        topList.appendChild(el);
-        topEls.set(t.key, el);
+        els = [0, 1].map((copy) => {
+          const el = document.createElement("div");
+          el.className = "top-row";
+          if (copy) el.setAttribute("aria-hidden", "true");
+          el.style.transform = `translateY(${i * rowH + copy * totalH}px)`;
+          el.style.opacity = "0";
+          topTrack.appendChild(el);
+          return el;
+        });
+        topEls.set(t.key, els);
       }
-      const html = topRowInner(t);
-      const changed = el.dataset.sig !== sig(t);
-      if (el.innerHTML !== html) el.innerHTML = html;
-      el.dataset.sig = sig(t);
-      el.style.height = rowH + "px";
-      el.className = "top-row";
-      if (changed && !isNew && !state.first) {
-        void el.offsetWidth; el.classList.add("bump");
-      }
-      const y = i * rowH;
-      if (isNew) { void el.offsetWidth; el.style.opacity = "1"; }
-      el.style.transform = `translateY(${y}px)`;
+      els.forEach((el, copy) => {
+        const changed = el.dataset.sig !== sig(t);
+        if (el.innerHTML !== html[i]) el.innerHTML = html[i];
+        el.dataset.sig = sig(t);
+        el.style.height = rowH + "px";
+        el.className = "top-row" + (copy ? " clone" : "");
+        if (changed && !isNew && !state.first) {
+          void el.offsetWidth; el.classList.add("bump");
+        }
+        if (isNew) { void el.offsetWidth; el.style.opacity = "1"; }
+        el.style.transform = `translateY(${i * rowH + copy * totalH}px)`;
+      });
     });
   }
   window.addEventListener("resize", renderTop);
+
+  function tickTop(dt) {
+    if (!topScrolling || topPaused || topLoopH <= 0) return;
+    topOffset = (topOffset + CFG.SCROLL_SPEED * dt) % topLoopH;
+    topTrack.style.transform = `translateY(${-topOffset}px)`;
+  }
+  topList.addEventListener("mouseenter", () => (topPaused = true));
+  topList.addEventListener("mouseleave", () => (topPaused = false));
 
   // =========================================================
   //  5. Thông tin phụ
@@ -461,8 +500,11 @@
   // ---------- Chọn bảng thi ----------
   function resetBoardState() {
     Object.assign(state, { teams: [], ranked: [], prev: new Map(), recent: new Map(), moves: new Map(), lastChanged: null, first: true });
-    topEls.forEach((el) => el.remove());
+    topEls.forEach((els) => els.forEach((el) => el.remove()));
     topEls.clear();
+    topOffset = 0;
+    topScrolling = false;
+    topTrack.style.transform = "";
     offset = 0;
     scrolling = false;
     track.style.transform = "";

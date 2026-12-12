@@ -276,8 +276,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 40px 20px; text-align: center; color: var(--muted);
 }
 
-/* ---------- Right: Top N ---------- */
-.top-list { position: relative; flex: 1; min-height: 0; overflow: hidden; margin: 6px 0 8px; }
+/* ---------- Right: Bảng xếp hạng (toàn bộ đội, tự cuộn) ---------- */
+.top-list {
+  position: relative; flex: 1; min-height: 0; overflow: hidden; margin: 6px 0 8px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+          mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}
+.top-track { position: absolute; inset: 0 0 auto 0; will-change: transform; }
+.top-track:not(.looping) .top-row.clone { display: none; }
 
 .top-row {
   position: absolute; left: 0; right: 0;
@@ -438,7 +444,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
   .top-row { padding: 0 10px; }
   .panel-top.active { height: auto; }
-  .top-list { flex: none; margin-bottom: 10px; }
+  .top-list { flex: none; margin-bottom: 10px; -webkit-mask-image: none; mask-image: none; }
   .grid-top, .top-row .inner { grid-template-columns: 50px minmax(0,1fr) 84px; }
   .grid-top > span:last-child { padding-right: 34px; }
   .top-total { grid-template-columns: minmax(0,1fr) 28px; }

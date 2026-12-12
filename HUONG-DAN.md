@@ -3,8 +3,8 @@
 Trang web đọc điểm trực tiếp từ Google Sheet (mặc định 5 giây/lần), tự tính hạng và hiển thị:
 
 - **Khung trái**: tất cả đội, tự cuộn liên tục. Đội vừa đổi điểm được tô cam, có nhãn **MỚI** và ô điểm thay đổi nháy sáng.
-- **Khung phải**: **Top 16**, các dòng tự trượt lên/xuống khi đổi hạng, kèm mũi tên ▲/▼ số bậc vừa lên/xuống.
-- **Mã QR** (góc phải trên, hoặc phím `Q`): khán giả quét để xem trên điện thoại/máy tính bảng. Link QR mở **chế độ người xem** (`?xem=1`): chỉ có bảng điểm và Top 16 của đúng bảng đang chiếu, không có nút chọn bảng, toàn màn hình hay QR. Trên điện thoại có 2 tab "Tất cả đội" và "Top 16".
+- **Khung phải**: **Bảng xếp hạng toàn bộ các đội**, tự cuộn liên tục giống khung trái (mỗi lúc nhìn thấy `TOP_N` dòng); các dòng tự trượt lên/xuống khi đổi hạng, kèm mũi tên ▲/▼ số bậc vừa lên/xuống.
+- **Mã QR** (góc phải trên, hoặc phím `Q`): khán giả quét để xem trên điện thoại/máy tính bảng. Link QR mở **chế độ người xem** (`?xem=1`): chỉ có bảng điểm và bảng xếp hạng của đúng bảng đang chiếu, không có nút chọn bảng, toàn màn hình hay QR. Trên điện thoại có 2 tab "Tất cả đội" và "Bảng xếp hạng".
 - **Toàn màn hình**: nút ⛶ ở góc phải trên hoặc phím `F`.
 
 ## 1. Chuẩn bị Google Sheet
@@ -77,8 +77,9 @@ Cũng có thể sửa link trực tiếp trong cửa sổ QR (phím `Q`) — mã
 ## 4. Quy tắc xếp hạng
 
 - Sắp theo **Điểm tổng** giảm dần.
-- Bằng điểm thì **đồng hạng** (1, 1, 3…), thứ tự hiển thị theo mã đội.
-- Top 16 lấy 16 đội đứng đầu theo thứ tự trên.
+- Bằng điểm tổng thì xét **tiêu chí phụ**: đội có **thành viên đạt điểm cao nhất** xếp trước (nếu vẫn bằng thì so tiếp điểm thành viên cao thứ hai, thứ ba…).
+- Chỉ **đồng hạng** (1, 1, 3…) khi cả điểm tổng lẫn điểm các thành viên đều giống nhau; khi đó thứ tự hiển thị theo mã đội.
+- Khung xếp hạng hiện toàn bộ các đội theo thứ tự trên (đội chưa có điểm xếp cuối, hạng "–").
 
 ## Các file
 
